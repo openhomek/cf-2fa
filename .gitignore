@@ -5,3 +5,5 @@ dist/
 .env*
 *.backup.json
 wrangler.local.toml
+
+ui-review/
