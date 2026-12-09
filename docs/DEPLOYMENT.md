@@ -2,9 +2,31 @@
 
 [返回首页](../README.md) · [升级维护](MAINTENANCE.md) · [常见问题](FAQ.md)
 
-本指南以现有 Workers + D1 架构为准。首次部署需要能够执行 Node.js 命令的本地电脑、VPS 或其他受信任终端；成功部署后不再依赖该机器运行服务。
+本指南以 Workers + D1 架构为准。一键部署只需要浏览器；命令行部署需要 Node.js 终端。部署完成后不依赖该终端运行服务。
 
 > 已有实例请直接阅读[原地升级](MAINTENANCE.md#原地升级)，不要重复执行首次创建数据库和主密钥的步骤。
+
+## Cloudflare 一键部署（推荐）
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/openhomek/cf-2fa)
+
+无需 VPS、无需手动创建 D1。使用 GitHub 和 Cloudflare 账号即可开始。
+
+1. 打开[配置生成器（另存为 HTML）](https://raw.githubusercontent.com/openhomek/cf-2fa/main/tools/setup.html)，将原始文件保存为 `setup.html`，在本机浏览器打开，输入自己的登录密码，生成两项 Secrets。独立备份 VAULT_KEY。
+2. 点击上方按钮，授权 GitHub 和 Cloudflare，选择新仓库、Worker 和专用 D1 名称。
+3. 将生成的 `VAULT_KEY` 与 `AUTH_CONFIG` 填入对应 Secret，不使用模板占位值。
+4. 保持部署命令为 `npm run deploy`，点击 Deploy。Cloudflare 自动创建和绑定 D1，脚本构建前端、执行数据库迁移并发布。
+5. 打开部署完成的 HTTPS 地址，用刚才设置的密码登录。
+
+如果向导未展示 Secret 表单，在 Worker → Settings → Variables and Secrets 添加两项 Secret 后发布。未配置前 API 保持锁定，不开放公网抢先设置密码的接口。
+
+此入口用于新安装。已有实例必须原地升级，不要重装或重新生成主密钥。根据 [Cloudflare 官方 Deploy Button 文档](https://developers.cloudflare.com/workers/platform/deploy-buttons/) 配置，真实新账号的端到端一键部署仍待验收。
+
+生成器仅在本机运行，不要将它上传第三方 HTML 预览服务。若 file:// 无法使用 Web Crypto，可使用最新桌面 Chrome/Edge 或下述命令行方案。登录密码允许任意非空内容。AUTH_CONFIG 是派生验证值 JSON，不是明文密码。已有实例只需重置密码时不要使用此工具生成的 VAULT_KEY。
+
+Cloudflare 构建配置：Root directory 为仓库根目录，Node 22+（.node-version），Build command 为 npm run build，Deploy command 为 npm run deploy。请确认新 Worker 和 D1 名称不与已有业务冲突。新仓库开启 Git 构建后，推送生产分支可能自动部署；请先审查修改。
+
+## 命令行部署
 
 ## 1. 环境准备
 
@@ -18,7 +40,7 @@ node -v
 npm -v
 git --version
 openssl version
-git clone -b feat/initial-vault https://github.com/openhomek/cf-2fa.git
+git clone https://github.com/openhomek/cf-2fa.git
 cd cf-2fa
 npm install
 npm test && npm run build
@@ -113,7 +135,7 @@ simple = { limit = 6, period = 60 }
 npm run deploy
 ```
 
-必须使用项目部署脚本（先构建 dist，再 Wrangler 部署）。不要仅上传 public 目录、使用 Pages 静态托管或跳过 build。首次使用 workers.dev 时按 Cloudflare 提示设置账户子域名。记录输出的 HTTPS 网址与 Version ID。此时页面可访问但尚不能登录，API 返回 503 属于预期的未配置状态。
+必须使用项目部署脚本（构建 dist、执行待应用的 D1 迁移，再 Wrangler 部署）。已应用迁移自动跳过。不要仅上传 public 目录、使用 Pages 静态托管或跳过 build。首次使用 workers.dev 时按 Cloudflare 提示设置账户子域名。记录输出的 HTTPS 网址与 Version ID。此时页面可访问但尚不能登录，API 返回 503 属于预期的未配置状态。
 
 ## 5. 设置加密主密钥与密码
 
@@ -215,4 +237,4 @@ Cloudflare 管理相应 DNS 与证书。不要覆盖已有业务域名；检查�
 
 [Wrangler 登录](https://developers.cloudflare.com/workers/wrangler/commands/general/) · [D1 Wrangler 命令](https://developers.cloudflare.com/d1/wrangler-commands/) · [Secrets](https://developers.cloudflare.com/workers/configuration/secrets/) · [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 
-当前没有经过验证的一键部署按钮、Git 自动生产部署或自动同步工作流；Dashboard 可负责资源创建、域名和 Secrets 管理，但密码初始化仍需本项目脚本。
+一键部署创建的仓库可使用 Workers Builds 自动构建部署。尚未提供自动 Sync Upstream 工作流；密码初始化可通过离线生成器或 CLI 脚本完成。

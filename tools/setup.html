@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Vault · 离线部署配置</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f3;--surface:#fff;--fg:#182421;--muted:#53635d;--line:#a6b4ab;--accent:#185747;--on:#fff;--soft:#eef1ed}
+@media(prefers-color-scheme:dark){:root{--bg:#101916;--surface:#19251f;--fg:#edf3ee;--muted:#a8b9af;--line:#6e8577;--accent:#a6ddc4;--on:#102b20;--soft:#24342b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}main{max-width:680px;margin:40px auto;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:24px}h1{font-size:26px;margin:0 0 12px}h2{font-size:18px;margin:0}p{margin:8px 0;color:var(--muted)}form,section{display:grid;gap:16px;margin-top:24px}label{display:grid;gap:8px;font-weight:600}input,textarea,button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--fg);background:var(--surface)}input,textarea{width:100%;min-width:0}textarea{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;resize:vertical}button{cursor:pointer;transition:transform 110ms ease,opacity 160ms ease}button:active{transform:scale(.96)}button.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}button:disabled{opacity:.5;cursor:wait}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.notice{padding:12px;background:var(--soft);border-radius:12px}[hidden]{display:none!important}@media(max-width:720px){main{margin:16px;padding:20px}}@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body><main>
+<h1>离线部署配置生成器</h1>
+<p>将本文件另存为 setup.html 后在本地浏览器打开。计算在本机完成，无外部请求，不保存密码或密钥。</p>
+<p class="notice">仅用于新实例。已有实例禁止用新生成的 VAULT_KEY 覆盖旧主密钥。</p>
+<form id="setup">
+<label>网站登录密码<input id="password" type="password" autocomplete="new-password" required></label>
+<label>再次输入密码<input id="confirmation" type="password" autocomplete="new-password" required></label>
+<p>密码只需非空，建议使用长且独立的密码。</p>
+<button class="primary" id="generate" type="submit">生成部署配置</button>
+</form><p id="message" role="status" aria-live="polite"></p>
+<section id="result" hidden><h2>Cloudflare Secrets</h2>
+<label>VAULT_KEY（独立备份原值）<textarea id="vaultKey" rows="3" readonly spellcheck="false"></textarea></label>
+<button type="button" data-copy="vaultKey">复制 VAULT_KEY</button>
+<label>AUTH_CONFIG（完整 JSON）<textarea id="authConfig" rows="5" readonly spellcheck="false"></textarea></label>
+<button type="button" data-copy="authConfig">复制 AUTH_CONFIG</button>
+<p>只粘贴至对应的 Cloudflare Secret。请勿上传到 GitHub、聊天或公开日志。</p>
+<button type="button" id="clear">清空配置</button>
+</section></main><script>
+"use strict";
+const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,"0")).join("");
+async function generateConfig(password){
+ if(typeof password!=="string"||!password.length)throw Error("密码不能为空");
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+ const proof=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},key,256);
+ return {VAULT_KEY:hex(crypto.getRandomValues(new Uint8Array(32))),AUTH_CONFIG:JSON.stringify({salt:hex(salt),verifier:hex(await crypto.subtle.digest("SHA-256",proof))})};
+}
+const $=id=>document.getElementById(id);
+const message=s=>$("message").textContent=s;
+let generation=0;
+function clearValues(){generation++;$("vaultKey").value="";$("authConfig").value="";$("result").hidden=true;$("password").value="";$("confirmation").value="";message("");}
+$("setup").addEventListener("submit",async e=>{
+ e.preventDefault();const password=$("password").value;
+ if(!password||password!==$("confirmation").value){message("请输入相同的非空密码。");return;}
+ if(!globalThis.crypto?.subtle){message("浏览器不支持本地 Web Crypto，请使用最新版 Chrome / Edge / Firefox。");return;}
+ $("generate").disabled=true;clearValues();const g=generation;message("正在生成配置…");
+ try{const r=await generateConfig(password);if(g!==generation)return;$("vaultKey").value=r.VAULT_KEY;$("authConfig").value=r.AUTH_CONFIG;$("result").hidden=false;message("已生成。先备份 VAULT_KEY。");}
+ catch{if(g===generation)message("生成失败，请检查 Web Crypto 支持。");}finally{$("generate").disabled=false;}
+});
+for(const b of document.querySelectorAll("[data-copy]"))b.addEventListener("click",async()=>{const field=$(b.dataset.copy);if(!field.value)return;try{await navigator.clipboard.writeText(field.value);message("已复制。");}catch{field.focus();field.select();message("已选中，请按 Ctrl/Cmd+C。");}});
+$("clear").addEventListener("click",clearValues);window.addEventListener("pagehide",clearValues);
+</script></body></html>

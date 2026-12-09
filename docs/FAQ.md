@@ -52,7 +52,7 @@
 
 ## 如何一键部署或 Sync Upstream？
 
-参考项目的方案依赖 KV 自动创建和它自己的初始密码设置。本项目尚未实现对应机制，必须先配置 D1、部署 Worker、设置两个 Secrets。当前不提供未经验证的“一键部署”链接。升级始终复用已有 Worker、数据库及主密钥，见[原地升级](MAINTENANCE.md#原地升级)。
+README 已提供 Cloudflare 一键部署按钮。Cloudflare 自动创建 D1，用户通过本地生成器填写两个 Secrets，部署脚本自动迁移。真实新账户的完整安装尚待验收；暂无自动 Sync Upstream 工作流。升级始终复用已有 Worker、数据库及主密钥，见[原地升级](MAINTENANCE.md#原地升级)。
 
 ## 怎么报告问题？
 

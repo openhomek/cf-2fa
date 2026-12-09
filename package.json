@@ -10,8 +10,9 @@
     "build": "node scripts/build.mjs",
     "test": "node --test",
     "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "auth:configure": "node scripts/auth.mjs"
+    "deploy": "npm run build && npm run db:migrate && wrangler deploy",
+    "auth:configure": "node scripts/auth.mjs",
+    "db:migrate": "wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
     "jsqr": "1.4.0",
@@ -20,5 +21,18 @@
   "devDependencies": {
     "esbuild": "0.25.12",
     "wrangler": "^4.36.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "首次安装创建专用 D1，升级保留原绑定。"
+      },
+      "VAULT_KEY": {
+        "description": "[离线配置生成器](https://raw.githubusercontent.com/openhomek/cf-2fa/main/tools/setup.html) 生成的64位十六进制主密钥。先备份原值。"
+      },
+      "AUTH_CONFIG": {
+        "description": "[离线配置生成器](https://raw.githubusercontent.com/openhomek/cf-2fa/main/tools/setup.html) 生成的完整 JSON，不是明文登录密码。"
+      }
+    }
   }
 }

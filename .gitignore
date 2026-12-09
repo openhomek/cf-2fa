@@ -7,3 +7,5 @@ dist/
 wrangler.local.toml
 
 ui-review/
+
+!.dev.vars.example

@@ -3,13 +3,16 @@ name: UI review
 on:
   workflow_dispatch:
   push:
-    branches: [feat/initial-vault]
+    branches: [main, feat/initial-vault]
     paths:
       - 'public/**'
       - 'src/**'
       - 'scripts/build.mjs'
       - 'scripts/check-ui.mjs'
       - 'tests/**'
+      - 'tools/**'
+      - 'package.json'
+      - '.dev.vars.example'
       - '.github/workflows/ui-review.yml'
 permissions:
   contents: read

@@ -1,0 +1,3 @@
+# Replace through the Cloudflare deployment form. Do not commit real secrets.
+VAULT_KEY=REPLACE_WITH_GENERATED_VAULT_KEY
+AUTH_CONFIG=REPLACE_WITH_GENERATED_AUTH_CONFIG

@@ -4,6 +4,8 @@
 
 ## 原地升级
 
+一键部署用户在自己的仓库审查、同步上游源码，保留 Cloudflare 自动生成的 Worker 名、D1 UUID、路由和 Secrets。Workers Builds 可能在推送后自动部署。不要重新点击部署按钮升级；当前未提供自动 Sync Upstream 工作流。
+
 目标始终是同一个 Cloudflare 账户、Worker、D1、主密钥及认证配置。不删除资源、不重建数据库、不覆盖真实 UUID，不重新生成 VAULT_KEY，不为普通更新重新配置密码。修改 UI 不需要重置任何认证配置。
 
 ### 升级前
@@ -19,7 +21,7 @@
 
 ```bash
 # 在已有项目的上级目录执行，示例假定原目录名为 cf-2fa
-git clone -b feat/initial-vault https://github.com/openhomek/cf-2fa.git cf-2fa-next
+git clone https://github.com/openhomek/cf-2fa.git cf-2fa-next
 cd cf-2fa-next
 diff -u wrangler.toml ../cf-2fa/wrangler.toml
 ```
@@ -47,7 +49,7 @@ npm run deploy
 ```bash
 cd /root/cf-2fa
 git status --short
-git fetch origin feat/initial-vault
+git fetch origin main
 git diff HEAD FETCH_HEAD -- wrangler.toml
 ```
 

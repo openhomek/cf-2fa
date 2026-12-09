@@ -22,7 +22,7 @@ docs/                部署、维护、用户与技术文档
 ## 安装与测试
 
 ```bash
-git clone -b feat/initial-vault https://github.com/openhomek/cf-2fa.git
+git clone https://github.com/openhomek/cf-2fa.git
 cd cf-2fa
 npm install
 npm test
@@ -54,4 +54,4 @@ npm run dev
 
 ## 提交规范
 
-复用设计系统，使用独立开发分支，确保未授权请求、错误状态、离线、键盘、320–1440px 布局以及 6/8 位验证码回归。新增 SQL 迁移文件，不改已应用迁移。任何绑定、加密、会话、备份或接口变更要同步维护文档。不得为测试修改生产 Secrets、数据库或路由。当前无自动生产部署流程，必须由维护者审查后运行部署脚本。
+复用设计系统，使用独立开发分支，确保未授权请求、错误状态、离线、键盘、320–1440px 布局以及 6/8 位验证码回归。新增 SQL 迁移文件，不改已应用迁移。任何绑定、加密、会话、备份或接口变更要同步维护文档。不得为测试修改生产 Secrets、数据库或路由。上游项目由维护者审查后发布；一键部署创建的用户仓库可能启用 Workers Builds 自动生产部署。推送前核对绑定和迁移。

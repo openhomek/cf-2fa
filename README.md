@@ -21,7 +21,7 @@
 
 CF-2FA 是面向个人、自托管的 TOTP 密钥管理工具。使用 Cloudflare Workers 运行网页和 API，D1 保存加密后的账户数据，验证码在浏览器本地生成。只需一个访问密码，不需要注册账户，不需要长期运行 VPS，不依赖外部验证码服务。
 
-> **项目状态：0.1.0 试用版。** 当前完整源码位于 `feat/initial-vault`，尚未合并到默认分支。已完成单元测试、构建和模拟 API 的 Chromium 交互验收；未完成独立安全审计、真实移动设备和所有免费版负载场景验证。请先使用公开测试密钥，保留原验证器和服务恢复码，不要将本项目作为唯一的恢复手段。
+> **项目状态：0.1.0 试用版。** 默认分支 `main` 提供部署源码，`feat/initial-vault` 保留为开发分支。已完成单元测试、构建和模拟 API 的 Chromium 交互验收；未完成独立安全审计、真实移动设备和所有免费版负载场景验证。请先使用公开测试密钥，保留原验证器和服务恢复码，不要将本项目作为唯一的恢复手段。
 
 ## 主要功能
 
@@ -41,10 +41,28 @@ CF-2FA 是面向个人、自托管的 TOTP 密钥管理工具。使用 Cloudflar
 
 ## 快速部署
 
+### Cloudflare 一键部署（推荐）
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/openhomek/cf-2fa)
+
+无需 VPS、无需手动创建 D1。使用 GitHub 和 Cloudflare 账号即可开始。
+
+1. 打开[配置生成器（另存为 HTML）](https://raw.githubusercontent.com/openhomek/cf-2fa/main/tools/setup.html)，将原始文件保存为 `setup.html`，在本机浏览器打开，输入自己的登录密码，生成两项 Secrets。独立备份 VAULT_KEY。
+2. 点击上方按钮，授权 GitHub 和 Cloudflare，选择新仓库、Worker 和专用 D1 名称。
+3. 将生成的 `VAULT_KEY` 与 `AUTH_CONFIG` 填入对应 Secret，不使用模板占位值。
+4. 保持部署命令为 `npm run deploy`，点击 Deploy。Cloudflare 自动创建和绑定 D1，脚本构建前端、执行数据库迁移并发布。
+5. 打开部署完成的 HTTPS 地址，用刚才设置的密码登录。
+
+如果向导未展示 Secret 表单，在 Worker → Settings → Variables and Secrets 添加两项 Secret 后发布。未配置前 API 保持锁定，不开放公网抢先设置密码的接口。
+
+此入口用于新安装。已有实例必须原地升级，不要重装或重新生成主密钥。根据 [Cloudflare 官方 Deploy Button 文档](https://developers.cloudflare.com/workers/platform/deploy-buttons/) 配置，真实新账号的端到端一键部署仍待验收。
+
+### 命令行部署
+
 适合 Cloudflare Free 账户。安装 Git、Node.js 22+、npm 和 OpenSSL，使用最新兼容的 Wrangler（跨设备授权需要 4.119.0+）。
 
 ```bash
-git clone -b feat/initial-vault https://github.com/openhomek/cf-2fa.git
+git clone https://github.com/openhomek/cf-2fa.git
 cd cf-2fa
 npm install
 npm test && npm run build
@@ -78,7 +96,7 @@ npm run auth:configure
 
 **已有实例不要重新创建数据库、重新生成 VAULT_KEY 或重置密码。** 更新方法见[原地升级指南](docs/MAINTENANCE.md)。完整配置、图形控制台、跨设备授权和验收步骤见[部署指南](docs/DEPLOYMENT.md)。
 
-当前尚未提供 Deploy to Cloudflare 一键按钮或自动上游同步工作流；本项目使用 Wrangler 完成初始化，不支持直接照搬参考项目的 KV 配置。
+一键部署使用 Workers Builds 自动构建；暂未提供 Sync Upstream 自动上游同步工作流。更新时必须复用现有 Worker、D1 和 Secrets。
 
 ## 架构
 
@@ -126,4 +144,4 @@ HOTP、Steam Guard、实时摄像头扫码、Google Authenticator 专用迁移�
 
 欢迎通过 [Issues](https://github.com/openhomek/cf-2fa/issues) 反馈问题；请不要在问题、截图或日志中提交真实密钥、密码、Cookie、OAuth 回调或备份文件。
 
-本项目独立实现，产品功能与文档组织参考 [wuzf/2fa](https://github.com/wuzf/2fa)，没有沿用其 KV 架构、公开 OTP 接口或一键部署机制。感谢 Cloudflare、jsQR、node-qrcode 及相关开源工具。本仓库暂未声明独立项目许可证，不应将参考项目的许可证自动视为本项目授权。
+本项目独立实现，产品功能与文档组织参考 [wuzf/2fa](https://github.com/wuzf/2fa)，没有沿用其 KV 架构或公开 OTP 接口。感谢 Cloudflare、jsQR、node-qrcode 及相关开源工具。本仓库暂未声明独立项目许可证，不应将参考项目的许可证自动视为本项目授权。
