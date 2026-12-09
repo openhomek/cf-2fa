@@ -45,7 +45,7 @@ Requires Node.js 22+, npm, a Cloudflare account on the free plan, and an interac
    npm run auth:configure
    ```
 
-   Enter a unique login password of at least 16 characters when prompted. The script generates the salted PBKDF2 verifier locally and uploads it as AUTH_CONFIG. The password is not sent to GitHub or printed by the script.
+   Enter a non-empty login password of your choice when prompted. A long, unique password is strongly recommended because this vault is accessible from the internet. The script generates the salted PBKDF2 verifier locally and uploads it as AUTH_CONFIG. The password is not sent to GitHub or printed by the script.
 
 4. Open the deployed workers.dev URL in a browser. Test with the public example seed JBSWY3DPEHPK3PXP (never use it for a real account). Use your own custom domain only after testing. Keep Cloudflare recovery codes outside this application.
 
