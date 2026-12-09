@@ -66,3 +66,7 @@ Run `npm run auth:configure` in the configured checkout with Wrangler access. Th
 ## Development
 
 `npm install`, `npm test`, `npm run build`. See source under src/, migrations/ and public/. The initial dependency versions are specified in package.json; generate and commit a lockfile after a successful install. No credentials belong in the repository.
+
+## Frontend refresh
+
+Responsive 12-column grid (3 / 2 / 1 columns), static-asset shimmer skeleton, viewport entry motion, icon copy feedback with a two-second check state, 180 ms press/rebound, 220–240 ms dialogs/drawer, and reduced-motion support. Account DOM is keyed by ID; unchanged cloud revisions no longer recreate cards. Builds version CSS/JS asset names to prevent old service-worker caches from mixing new HTML with old scripts. No database migration or credential change is required. When upgrading an existing PWA, close other app tabs and reopen online to activate the new service worker. Browser/mobile visual QA still required.
