@@ -293,3 +293,9 @@ canvas { display:block; height:auto; max-width:100%; }
   .account:hover,button:active { transform:none !important; }
   .skeleton::after { display:none; }
 }
+
+/* Keep the primary code baselines aligned even when one service title wraps. */
+@media(min-width:721px) {
+  .cardhead,.sk-cardhead { min-height:68px; margin-bottom:var(--space-3); }
+  .service small { -webkit-line-clamp:1; }
+}
