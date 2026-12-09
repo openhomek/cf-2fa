@@ -12,7 +12,7 @@ class FakeNode {
 const events={};
 globalThis.document={createElement:tag=>new FakeNode(tag),createElementNS:(_,tag)=>new FakeNode(tag),addEventListener:(type,fn)=>events[type]=fn};
 globalThis.matchMedia=()=>({matches:false});
-const {copyIcon,copied,installPressFeedback,closeDialog}=await import('../src/ui.js');
+const {copyIcon,copied,installPressFeedback,closeDialog,installDialogDismiss,outsideDialog}=await import('../src/ui.js');
 
 test('copy feedback appears for two seconds and resets on repeated success',t=>{
  t.mock.timers.enable({apis:['setTimeout']});
@@ -37,4 +37,19 @@ test('dialog exit lasts 220 ms; immediate close bypasses motion',async()=>{
  const d=new FakeNode('dialog');d.open=true;d.close=()=>{d.open=false;};
  await closeDialog(d);assert.equal(d.lastAnimation.options.duration,220);assert.equal(d.open,false);
  d.open=true;d.lastAnimation=null;await closeDialog(d,true);assert.equal(d.open,false);assert.equal(d.lastAnimation,null);
+});
+
+test('backdrop closes only after a complete outside pointer gesture and honors dismissal guard',()=>{
+ const d=new FakeNode('dialog');d.open=true;d.getBoundingClientRect=()=>({left:100,right:500,top:100,bottom:500});
+ let allowed=true,cancel=0;d.dispatchEvent=e=>{assert.equal(e.type,'cancel');cancel++;return false;};
+ installDialogDismiss(d,()=>allowed);
+ const event=(x,y,target=d)=>({isPrimary:true,button:0,pointerId:1,target,clientX:x,clientY:y,preventDefault(){},stopPropagation(){}});
+ assert.equal(outsideDialog(d,event(50,50)),true);
+ assert.equal(outsideDialog(d,event(150,150)),false);
+ assert.equal(outsideDialog(d,event(50,50,new FakeNode('input'))),false);
+ function gesture(start,end){d.events.pointerdown(start);d.events.pointerup(end);d.events.click(end);}
+ gesture(event(150,150),event(50,50));assert.equal(cancel,0);
+ gesture(event(50,50),event(150,150));assert.equal(cancel,0);
+ allowed=false;gesture(event(50,50),event(50,50));assert.equal(cancel,0);
+ allowed=true;gesture(event(50,50),event(50,50));assert.equal(cancel,1);
 });

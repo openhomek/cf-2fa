@@ -34,7 +34,7 @@ try{
  {id:'microsoft',issuer:'Microsoft',account:'user@example.test',secret:seed,group:'个人'},
  {id:'other',issuer:'Example',account:'test@example.test',secret:seed,group:'测试'}
  ];
- let revision=1,authenticated=false,networkDown=false,failLogin=true;
+ let revision=1,authenticated=false,networkDown=false,failLogin=true,saveDelay=0;
  const snapshot=()=>({entries,revision,sessionId:'mock-session',expires:Date.now()+365*86400000,serverTime:Date.now()});
  await page.route('**/api/**',async route=>{
   if(networkDown){await route.abort();return;}
@@ -43,7 +43,7 @@ try{
   if(path==='/api/auth')return send({salt:'0123456789abcdef0123456789abcdef',iterations:600000});
   if(path==='/api/login'){if(failLogin)return send({error:'密码错误'},401);authenticated=true;return send({ok:true});}
   if(!authenticated)return send({error:'请登录'},401);
-  if(path==='/api/vault'&&req.method()==='PUT'){const body=req.postDataJSON();if(body.revision!==revision)return send({error:'版本冲突'},409);entries=body.entries;revision++;return send(snapshot());}
+  if(path==='/api/vault'&&req.method()==='PUT'){if(saveDelay)await new Promise(r=>setTimeout(r,saveDelay));const body=req.postDataJSON();if(body.revision!==revision)return send({error:'版本冲突'},409);entries=body.entries;revision++;return send(snapshot());}
   if(path==='/api/vault')return send(snapshot());
   if(path==='/api/sessions')return send({current:'mock-session',sessions:[{id:'mock-session',device:'Chromium synthetic session',expires_at:Date.now()+365*86400000}]});
   if(path==='/api/logout'){authenticated=false;return send({ok:true});}
@@ -59,6 +59,19 @@ try{
  failLogin=false;await page.locator('#password').fill('synthetic');await page.locator('#loginSubmit').click();
  await page.locator('#vault').waitFor({state:'visible'});
  await page.waitForFunction(()=>document.querySelectorAll('#cards .account').length===6&&document.querySelector('.otp')?.dataset.stale==='false');
+ // Rounded group menu and real native selection/form value.
+ const group=page.locator('#group-trigger'),groupMenu=page.locator('#group-menu');
+ await group.click();await groupMenu.waitFor({state:'visible'});
+ assert.ok(await groupMenu.evaluate(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)>=12));
+ assert.ok(await groupMenu.getByRole('option',{name:'全部分组',exact:true}).evaluate(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)>=6));
+ await page.waitForTimeout(180);await page.screenshot({path:resolve(shots,'group-menu.png')});
+ await groupMenu.getByRole('option',{name:'开发',exact:true}).click();
+ assert.equal(await page.locator('#group').inputValue(),'开发');
+ assert.equal(await page.locator('#cards .account').count(),2);
+ await group.click();await groupMenu.waitFor({state:'visible'});await groupMenu.getByRole('option',{name:'全部分组',exact:true}).click();
+ assert.equal(await page.locator('#cards .account').count(),6);
+ await group.click();await page.keyboard.press('Escape');await groupMenu.waitFor({state:'hidden'});
+ await group.click();await groupMenu.waitFor({state:'visible'});await page.mouse.click(8,8);await groupMenu.waitFor({state:'hidden'});
  const github=page.locator('#cards .account').filter({has:page.locator('strong',{hasText:'GitHub'})});
  await github.getByRole('button',{name:'复制原始密钥',exact:true}).click();
  const copy=github.getByRole('button',{name:'复制原始密钥',exact:true});
@@ -94,16 +107,53 @@ try{
  await page.screenshot({path:resolve(shots,'dark.png'),fullPage:true});
  await page.locator('#settings').click();await page.locator('#preferences').waitFor({state:'visible'});
  await page.waitForTimeout(260);await page.screenshot({path:resolve(shots,'settings.png')});
- await page.keyboard.press('Escape');await page.locator('#preferences').waitFor({state:'hidden'});
+ await page.locator('#preferences h2').click();
+ assert.equal(await page.locator('#preferences').isVisible(),true);
+ const head=await page.locator('#preferences h2').boundingBox();
+ await page.mouse.move(head.x+12,head.y+10);await page.mouse.down();await page.mouse.move(4,4);await page.mouse.up();
+ assert.equal(await page.locator('#preferences').isVisible(),true,'drag from inside must not dismiss');
+ // Nested password prompt must cancel without closing the underlying settings.
+ await page.locator('#export').click();await page.locator('#passwordDialog').waitFor({state:'visible'});
+ await page.waitForTimeout(260);await page.mouse.click(4,4);await page.locator('#passwordDialog').waitFor({state:'hidden'});
+ assert.equal(await page.locator('#preferences').isVisible(),true);
+ await page.mouse.click(4,4);await page.locator('#preferences').waitFor({state:'hidden'});
+ // Mobile drawer still leaves a backdrop and four rounded corners.
+ await page.setViewportSize({width:390,height:844});await page.locator('#settings').click();await page.locator('#preferences').waitFor({state:'visible'});await page.waitForTimeout(260);
+ const drawer=await page.locator('#preferences').evaluate(n=>({x:n.getBoundingClientRect().x,radius:parseFloat(getComputedStyle(n).borderTopRightRadius)}));
+ assert.ok(drawer.x>=8&&drawer.radius>=12,'mobile inset rounded drawer');
+ await page.screenshot({path:resolve(shots,'settings-mobile.png')});await page.mouse.click(4,4);await page.locator('#preferences').waitFor({state:'hidden'});
+ await page.setViewportSize({width:1440,height:960});
+ // QR modal also closes by backdrop.
+ await github.getByRole('button',{name:'查看迁移二维码',exact:true}).click();await page.locator('#qrDialog').waitFor({state:'visible'});
+ await page.waitForTimeout(260);await page.mouse.click(4,4);await page.locator('#qrDialog').waitFor({state:'hidden'});
+ // Add/edit dropdowns must work inside native modal and retain real form values.
  await page.locator('#add').click();await page.locator('#editor').waitFor({state:'visible'});
+ await page.locator('#editor .advanced summary').click();
+ const algorithm=page.locator('#algorithm-trigger'),algorithmMenu=page.locator('#algorithm-menu');
+ await algorithm.click();await algorithmMenu.waitFor({state:'visible'});await page.waitForTimeout(180);
+ await page.screenshot({path:resolve(shots,'editor-menu.png')});
+ await page.keyboard.press('End');await page.keyboard.press('Enter');
+ assert.equal(await page.locator('#algorithm').inputValue(),'SHA512');
+ await algorithm.click();await algorithmMenu.waitFor({state:'visible'});
+ await page.keyboard.press('Escape');await algorithmMenu.waitFor({state:'hidden'});
+ assert.equal(await page.locator('#editor').isVisible(),true,'Escape closes the list before the modal');
+ await page.locator('#digits-trigger').click();await page.locator('#digits-menu').waitFor({state:'visible'});
+ await page.locator('#digits-menu').getByRole('option',{name:'8',exact:true}).click();
+ assert.equal(await page.locator('#digits').inputValue(),'8');
+ await page.mouse.click(4,4);await page.locator('#editor').waitFor({state:'hidden'});
+ await page.locator('#add').click();await page.locator('#editor').waitFor({state:'visible'});
+ assert.equal(await page.locator('#algorithm').inputValue(),'SHA1');assert.equal(await page.locator('#digits').inputValue(),'6');
  await page.locator('[name=issuer]').fill('Synthetic added');
  await page.locator('[name=secret]').fill(seed);
  await page.screenshot({path:resolve(shots,'editor.png')});
- await page.locator('#saveEntry').click();await page.locator('#editor').waitFor({state:'hidden'});
+ saveDelay=1300;await page.locator('#saveEntry').click();
+ await page.waitForFunction(()=>document.querySelector('#saveEntry').getAttribute('aria-busy')==='true');
+ await page.mouse.click(4,4);assert.equal(await page.locator('#editor').isVisible(),true,'saving cannot be interrupted by backdrop');
+ await page.locator('#editor').waitFor({state:'hidden'});saveDelay=0;
  assert.equal(await page.locator('#cards .account').count(),7);
  const added=page.locator('#cards .account').filter({has:page.locator('strong',{hasText:'Synthetic added'})});
  await added.getByRole('button',{name:'删除账户',exact:true}).click();
- await page.locator('#confirmDialog').waitFor({state:'visible'});await page.locator('#confirmCancel').click();await page.locator('#confirmDialog').waitFor({state:'hidden'});
+ await page.locator('#confirmDialog').waitFor({state:'visible'});await page.waitForTimeout(260);await page.mouse.click(4,4);await page.locator('#confirmDialog').waitFor({state:'hidden'});
  assert.equal(await page.locator('#cards .account').count(),7);
  await added.getByRole('button',{name:'删除账户',exact:true}).click();
  await page.locator('#confirmAccept').click();
@@ -114,6 +164,6 @@ try{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.screenshot({path:resolve(shots,'offline.png'),fullPage:true});
  assert.deepEqual(errors,[],'browser page errors');
- console.log('Passed: login/error, clipboard & 2s reset, filtering, stable sync, responsive layout, theme, drawer, save/delete/cancel, offline fallback.');
+ console.log('Passed: login/error, clipboard & 2s reset, filtering, stable sync, responsive layout, theme, rounded dropdowns, keyboard selection, modal/backdrop dismissal, nested dialogs, save guard, save/delete/cancel, offline fallback.');
  await context.close();
 }finally{await browser.close();await new Promise(r=>server.close(r));}

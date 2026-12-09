@@ -113,7 +113,7 @@ export function enhanceSelects(root=document){
  if(installed)return;installed=true;
  document.addEventListener('pointerdown',e=>{if(activeControl&&!activeControl.root.contains(e.target))activeControl.close(true);},true);
  // Close on layout movement; scrolling within the list remains available.
- window.addEventListener('scroll',e=>{if(activeControl&&!activeControl.panel.contains(e.target))activeControl.close(true);},true);
+ window.addEventListener('scroll',e=>{if(activeControl&&(!(e.target instanceof Node)||!activeControl.panel.contains(e.target)))activeControl.close(true);},true);
  window.addEventListener('resize',()=>activeControl?.close(true));
  window.visualViewport?.addEventListener('resize',()=>activeControl?.close(true));
 }
