@@ -1,0 +1,17 @@
+{
+  "name": "Vault 私人验证器",
+  "short_name": "Vault",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101521",
+  "theme_color": "#315bc7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

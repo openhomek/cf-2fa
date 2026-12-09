@@ -1,0 +1,10 @@
+import {build} from 'esbuild';
+import {cp,mkdir,rm,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+await rm('dist',{recursive:true,force:true});
+await mkdir('dist',{recursive:true});
+await cp('public','dist',{recursive:true});
+await build({entryPoints:['src/client.js'],bundle:true,minify:true,format:'esm',outfile:'dist/app.js',target:'es2022'});
+const version=createHash('sha256').update(await readFile('dist/app.js')).update(await readFile('dist/index.html')).update(await readFile('dist/style.css')).update(await readFile('dist/sw.js')).digest('hex').slice(0,16);
+await writeFile('dist/sw.js',(await readFile('dist/sw.js','utf8')).replace('BUILD_VERSION',version));
+console.log('Built '+version);
