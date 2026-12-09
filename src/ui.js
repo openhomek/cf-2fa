@@ -1,5 +1,6 @@
 // First-party UI utilities. SVG paths are static; no innerHTML or external resources.
 const paths={
+ chevronDown:['m6 9 6 6 6-6'],
  plus:['M12 5v14M5 12h14'],search:['M21 21l-4.3-4.3','M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z'],
  copy:['M8 8h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2Z','M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3'],
  check:['m5 12 4 4L19 6'],eye:['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z','M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'],
@@ -89,4 +90,26 @@ export function closeDialog(d,immediate=false){
  const state={animation,promise:null};closing.set(d,state);
  state.promise=animation.finished.catch(()=>{}).then(()=>{if(closing.get(d)===state){closing.delete(d);if(d.open)d.close();d.classList.remove('is-closing');animation.cancel();}});
  return state.promise;
+}
+
+// Native modal backdrop events are retargeted to the dialog itself.
+// Both ends of the same primary pointer must be outside; dragging from the form cannot dismiss it.
+export function outsideDialog(d,e){
+ if(e.target!==d)return false;
+ const r=d.getBoundingClientRect();
+ return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+}
+export function installDialogDismiss(d,canDismiss=()=>true){
+ let pointer=null,armed=false;
+ d.addEventListener('pointerdown',e=>{pointer=e.isPrimary&&e.button===0&&outsideDialog(d,e)?e.pointerId:null;armed=false;});
+ d.addEventListener('pointerup',e=>{armed=pointer!==null&&e.pointerId===pointer&&outsideDialog(d,e);pointer=null;});
+ d.addEventListener('pointercancel',()=>{pointer=null;armed=false;});
+ d.addEventListener('click',e=>{
+  const dismiss=armed&&outsideDialog(d,e);armed=false;
+  if(!dismiss||!d.open||d.classList.contains('is-closing')||!canDismiss())return;
+  e.preventDefault();e.stopPropagation();
+  // Reuse the modal's Escape/cancel path, including password/confirmation promise cleanup.
+  if(d.dispatchEvent(new Event('cancel',{cancelable:true})))closeDialog(d);
+ });
+ d.addEventListener('close',()=>{pointer=null;armed=false;});
 }

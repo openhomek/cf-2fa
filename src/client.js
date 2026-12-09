@@ -1,7 +1,8 @@
 import { DAY, enc, unhex, rand, aesKey, seal, open, passwordProof, normalizeEntry, normalizeVault, parseUri, toUri, otpKey, totp } from './core.js';
 import jsQR from 'jsqr';
 import QRCode from 'qrcode';
-import { icon, setButtonIcon, installPressFeedback, reducedMotion, reveal, forgetReveal, fadeIn, copyIcon, copied, showDialog, closeDialog } from './ui.js';
+import { icon, setButtonIcon, installPressFeedback, reducedMotion, reveal, forgetReveal, fadeIn, copyIcon, copied, showDialog, closeDialog, installDialogDismiss } from './ui.js';
+import { enhanceSelects, syncSelects, closeSelects } from './select.js';
 const $=id=>document.getElementById(id);
 const OFFLINE=30*DAY;
 let entries=[],revision=0,online=false,authorized=false,editing=null,hidden=false,expires=0,sessionId='',generation=0,busy=false,refreshing=false,offlineUntil=0,currentView='loading',manualSync=false;
@@ -52,6 +53,7 @@ function view(name){
 function clearCards(){for(const n of nodes.values()){forgetReveal(n.card);n.motion?.cancel();}nodes.clear();revealedIds.clear();$('cards').replaceChildren();}
 function lock(broadcast=true){
  generation++;authorized=false;online=false;offlineUntil=0;entries=[];clearCards();
+ closeSelects();
  for(const d of document.querySelectorAll('dialog[open]'))closeDialog(d,true);
  $('entryForm').reset();$('uri').value='';$('batch').value='';$('passwordRequest').reset();$('loginForm').reset();$('password').type='password';inlineError('loginError');inlineError('entryError');$('password').removeAttribute('aria-invalid');setButtonIcon($('passwordToggle'),'eye','显示密码');$('qr').width=0;$('qr').height=0;
  $('status').textContent='未登录';$('status').dataset.state='locked';view('login');if(broadcast)channel?.postMessage('logout');
@@ -141,6 +143,7 @@ function render(){
  const group=$('group').value,groups=[...new Set(entries.map(e=>e.group).filter(Boolean))].sort();
  const signature=JSON.stringify(groups);
  if(signature!==groupSignature){$('group').replaceChildren(new Option('全部分组',''),...groups.map(g=>new Option(g,g)));$('group').value=groups.includes(group)?group:'';groupSignature=signature;}
+ syncSelects($('vault'));
  const q=$('search').value.trim().toLowerCase(),selected=$('group').value;
  const list=entries.filter(e=>(!selected||e.group===selected)&&[e.issuer,e.account,e.group].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.issuer.localeCompare(b.issuer));
  const ids=new Set(list.map(e=>e.id)),container=$('cards');
@@ -185,8 +188,8 @@ async function tick(){
 }
 setInterval(tick,250);
 
-function fill(e){const f=$('entryForm');for(const k of ['issuer','account','secret','group','algorithm','digits','period','notes'])f.elements[k].value=e[k]??'';f.elements.favorite.checked=!!e.favorite;}
-function editEntry(e=null){if(!online||busy)return;editing=e?.id||null;editingSignature=e?JSON.stringify(e):null;$('entryForm').reset();$('uri').value='';inlineError('entryError');for(const d of $('editor').querySelectorAll('details'))d.open=false;$('editorTitle').textContent=e?'编辑账户':'添加账户';if(e){fill(e);$('editor').querySelector('.advanced').open=e.algorithm!=='SHA1'||e.digits!==6||e.period!==30;}showDialog($('editor'));}
+function fill(e){const f=$('entryForm');for(const k of ['issuer','account','secret','group','algorithm','digits','period','notes'])f.elements[k].value=e[k]??'';f.elements.favorite.checked=!!e.favorite;syncSelects($('editor'));}
+function editEntry(e=null){if(!online||busy)return;editing=e?.id||null;editingSignature=e?JSON.stringify(e):null;$('entryForm').reset();$('uri').value='';inlineError('entryError');for(const d of $('editor').querySelectorAll('details'))d.open=false;$('editorTitle').textContent=e?'编辑账户':'添加账户';if(e){fill(e);$('editor').querySelector('.advanced').open=e.algorithm!=='SHA1'||e.digits!==6||e.period!==30;}syncSelects($('editor'));showDialog($('editor'));}
 $('add').onclick=()=>editEntry();
 $('entryForm').addEventListener('input',()=>inlineError('entryError'));
 $('entryForm').onsubmit=async e=>{
@@ -195,7 +198,7 @@ $('entryForm').onsubmit=async e=>{
   if(editing&&JSON.stringify(entries.find(x=>x.id===editing))!==editingSignature)throw Error('此账户已在另一设备修改或删除。请关闭窗口并重新编辑。');
   const data=normalizeEntry({...Object.fromEntries(f),id:editing||undefined,favorite:f.has('favorite')});
   const next=editing?entries.map(x=>x.id===editing?data:x):[...entries,data];await safeWrite(next,{silent:true});
-  await closeDialog($('editor'));e.target.reset();$('uri').value='';notify('已保存');
+  closeSelects($('editor'));await closeDialog($('editor'));e.target.reset();$('uri').value='';notify('已保存');
  }catch(err){inlineError('entryError',err.message);}finally{pending(button,false);status();}
 };
 $('parse').onclick=()=>{try{fill(parseUri($('uri').value.trim()));}catch(e){notify(e.message);}};
@@ -206,9 +209,15 @@ $('search').oninput=render;$('group').onchange=render;
 $('hide').onclick=()=>{hidden=!hidden;setButtonIcon($('hide'),hidden?'eye':'eyeOff',hidden?'显示密钥':'隐藏密钥',true);$('hide').setAttribute('aria-pressed',String(hidden));render();};
 $('sync').onclick=()=>refresh(true);
 $('emptyAdd').onclick=()=>editEntry();$('clearFilters').onclick=()=>{$('search').value='';$('group').value='';render();};
-for(const b of document.querySelectorAll('[data-close]')){setButtonIcon(b,'close','关闭');b.classList.add('icon-button','quiet');b.onclick=()=>{const d=b.closest('dialog');if(d.id!=='editor'||!busy)closeDialog(d);};}
-for(const b of document.querySelectorAll('[data-cancel]'))b.onclick=()=>{if(!busy)closeDialog(b.closest('dialog'));};
-for(const d of document.querySelectorAll('dialog:not(#passwordDialog):not(#confirmDialog)'))d.addEventListener('cancel',e=>{e.preventDefault();if(d.id!=='editor'||!busy)closeDialog(d);});
+const mayDismiss=d=>d.id!=='editor'||(!busy&&$('saveEntry').getAttribute('aria-busy')!=='true');
+function dismissDialog(d){if(mayDismiss(d)){closeSelects(d);return closeDialog(d);}}
+for(const b of document.querySelectorAll('[data-close]')){setButtonIcon(b,'close','关闭');b.classList.add('icon-button','quiet');b.onclick=()=>dismissDialog(b.closest('dialog'));}
+for(const b of document.querySelectorAll('[data-cancel]'))b.onclick=()=>dismissDialog(b.closest('dialog'));
+for(const d of document.querySelectorAll('dialog')){
+ installDialogDismiss(d,()=>mayDismiss(d));
+ d.addEventListener('close',()=>closeSelects(d));
+ if(d.id!=='passwordDialog'&&d.id!=='confirmDialog')d.addEventListener('cancel',e=>{e.preventDefault();dismissDialog(d);});
+}
 $('editor').addEventListener('close',()=>{$('entryForm').reset();$('uri').value='';inlineError('entryError');});
 $('qrDialog').addEventListener('close',()=>{$('qr').width=0;$('qr').height=0;});
 function confirmAction(title,message,label='确认',danger=false){
@@ -247,7 +256,7 @@ setButtonIcon($('sync'),'refresh','同步数据',true);setButtonIcon($('settings
 $('searchField').prepend(icon('search'));$('emptyIcon').append(icon('shield'));$('loginSecurity').prepend(icon('shield'));
 setButtonIcon($('passwordToggle'),'eye','显示密码');
 $('passwordToggle').onclick=()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';setButtonIcon($('passwordToggle'),show?'eyeOff':'eye',show?'隐藏密码':'显示密码');};
-installPressFeedback();
+enhanceSelects();installPressFeedback();
 window.addEventListener('online',refresh);window.addEventListener('offline',refresh);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh();});setInterval(()=>{if(authorized&&document.visibilityState==='visible')refresh();},60000);
 navigator.serviceWorker?.register('/sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(()=>notify('离线网页缓存不可用'));
 refresh();

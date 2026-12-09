@@ -71,7 +71,7 @@
       <label>备注<textarea name="notes" maxlength="500"></textarea></label>
       <label class="check"><input name="favorite" type="checkbox"> 收藏置顶</label>
     </div>
-    <details class="advanced"><summary>高级验证码设置</summary><div class="split details-body"><label>算法<select name="algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></label><label>位数<select name="digits"><option>6</option><option>8</option></select></label><label>周期（秒）<input name="period" type="number" min="5" max="300" value="30"></label></div></details>
+    <details class="advanced"><summary>高级验证码设置</summary><div class="split details-body"><div class="form-field"><label for="algorithm">算法</label><select id="algorithm" name="algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></div><div class="form-field"><label for="digits">位数</label><select id="digits" name="digits"><option>6</option><option>8</option></select></div><label>周期（秒）<input name="period" type="number" min="5" max="300" value="30"></label></div></details>
     <p id="entryError" class="field-error" role="alert" hidden></p>
     <div class="dialog-actions"><button type="button" data-cancel>取消</button><button type="submit" class="primary" id="saveEntry"><span class="spinner" aria-hidden="true"></span><span class="button-label">保存账户</span></button></div>
   </form>
