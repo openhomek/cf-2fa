@@ -1,0 +1,22 @@
+name = "cf-2fa"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api", "/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cf-2fa"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "20261"
+simple = { limit = 6, period = 60 }
+
+[observability]
+enabled = false

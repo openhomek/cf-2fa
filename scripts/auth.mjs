@@ -1,0 +1,18 @@
+import { createInterface } from 'node:readline/promises';
+import { Writable } from 'node:stream';
+import { randomBytes, pbkdf2Sync, createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+const output=new Writable({write(_chunk,_encoding,cb){cb();}});
+if(!process.stdin.isTTY) throw Error('Run this command in an interactive terminal.');
+const rl=createInterface({input:process.stdin,output,terminal:true});
+process.stdout.write('New password (at least 16 characters; hidden): ');
+const password=await rl.question('');
+process.stdout.write('\nRepeat password: ');
+const confirmation=await rl.question('');
+rl.close();process.stdout.write('\n');
+if(password!==confirmation||password.length<16)throw Error('Passwords differ or are too short.');
+const salt=randomBytes(16),proof=pbkdf2Sync(password,salt,600000,32,'sha256');
+const config=JSON.stringify({salt:salt.toString('hex'),verifier:createHash('sha256').update(proof).digest('hex')});
+const result=spawnSync(process.execPath,['node_modules/wrangler/bin/wrangler.js','secret','put','AUTH_CONFIG'],{input:config+'\n',stdio:['pipe','inherit','inherit']});
+if(result.status!==0)throw Error('Secret update failed. Check Wrangler login and account.');
+console.log('Password configured. Existing online sessions are now invalid.');
