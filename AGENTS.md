@@ -1,0 +1,7 @@
+# CF-2FA frontend instructions
+
+Follow DESIGN.md and the owner's Global Frontend Design Guidelines. Before complex UI work, understand the workflow, research relevant design skills and proven patterns, choose art direction, reuse the design system and verify licenses. Do not install arbitrary scripts from references. Prefer product-specific design over generic SaaS styling.
+
+Use responsive 12/8/4 grid, foundation/semantic/component tokens, 4px base spacing and 8px rhythm, consistent type, radii, icon sizing, layered elevation, contrast and optical alignment. Keep motion purposeful and interruptible, 100–200ms microinteractions and 200–300ms panels; transform/opacity, reduced motion, no transition:all. Maintain all component states, keyboard access, 44px touch targets and WCAG 2.2 AA as target. Preserve full seed display by default and copy confirmation exactly as specified. Never log or expose real credentials to tests or external services.
+
+Workflow: requirements -> research -> design direction -> components -> build -> real rendering -> visual/interaction/performance review -> refine -> deliver. Verify mobile, tablet, desktop, dark mode, empty/loading/error/offline and long content using synthetic data. Document what could not be verified. Do not modify the user's production deployment, D1 binding, secrets, authentication policy or data when making frontend changes. Build and test before suggesting deployment.

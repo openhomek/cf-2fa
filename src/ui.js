@@ -48,7 +48,7 @@ export function installPressFeedback(){
 const seen=new WeakSet();
 function revealNow(node){
  if(seen.has(node))return;seen.add(node);node.classList.remove('reveal-pending');
- if(!reducedMotion()&&node.animate)node.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.75,.25,1)'});
+ if(!reducedMotion()&&node.animate)node.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.75,.25,1)'});
 }
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(items=>{
  for(const item of items)if(item.isIntersecting){observer.unobserve(item.target);revealNow(item.target);}
@@ -61,7 +61,7 @@ export function reveal(node){
  }else{seen.add(node);node.classList.remove('reveal-pending');}
 }
 export function forgetReveal(node){observer?.unobserve(node);node.classList.remove('reveal-pending');}
-export function fadeIn(node){if(!reducedMotion()&&node.animate)node.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.75,.25,1)'});}
+export function fadeIn(node){if(!reducedMotion()&&node.animate)node.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.75,.25,1)'});}
 const copyTimers=new WeakMap();
 export function copyIcon(label,onCopy,glyph='copy'){
  const b=document.createElement('button');b.type='button';b.className='icon-button copy-button';b.title=label;b.setAttribute('aria-label',label);

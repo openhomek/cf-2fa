@@ -70,3 +70,7 @@ Run `npm run auth:configure` in the configured checkout with Wrangler access. Th
 ## Frontend refresh
 
 Responsive 12-column grid (3 / 2 / 1 columns), static-asset shimmer skeleton, viewport entry motion, icon copy feedback with a two-second check state, 180 ms press/rebound, 220–240 ms dialogs/drawer, and reduced-motion support. Account DOM is keyed by ID; unchanged cloud revisions no longer recreate cards. Builds version CSS/JS asset names to prevent old service-worker caches from mixing new HTML with old scripts. No database migration or credential change is required. When upgrading an existing PWA, close other app tabs and reopen online to activate the new service worker. Browser/mobile visual QA still required.
+
+## Design system (second frontend revision)
+
+See [DESIGN.md](DESIGN.md) and [AGENTS.md](AGENTS.md). The application uses a responsive 12/8/4 grid, semantic light/dark tokens, a 4px spacing scale, elevation, accessible controls, a pre-paint theme initializer and structured dialogs. Deployment uses the existing Worker and D1; no schema or credentials change. Test with synthetic data before updating production.

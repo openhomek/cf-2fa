@@ -1,37 +1,107 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fa"><meta name="referrer" content="no-referrer"><title>Vault · 私人验证器</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f3">
+  <meta name="referrer" content="no-referrer">
+  <meta name="google" content="notranslate">
+  <title>Vault · 私人验证器</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
 <body>
-<header class="site-header"><div class="shell top">
-  <div class="brand"><img src="/icon.svg" alt="" width="36" height="36"><div>Vault<small>私人身份验证器</small></div></div>
-  <div class="actions"><span id="status" class="connection" data-state="loading" role="status">正在连接</span><button id="theme" class="icon-button quiet" aria-label="切换主题" title="切换主题">◐</button></div>
-</div></header>
-<main class="shell">
-<section id="loading" class="loading-view" aria-busy="true" aria-label="正在加载验证器">
-  <div class="skeleton-head" aria-hidden="true"><div><div class="skeleton sk-kicker"></div><div class="skeleton sk-title"></div><div class="skeleton sk-subtitle"></div></div><div class="skeleton sk-add"></div></div>
-  <div class="skeleton-toolbar" aria-hidden="true"><div class="skeleton sk-search"></div><div class="skeleton sk-select"></div><div class="skeleton sk-tools"></div></div>
-  <div class="cards skeleton-grid" aria-hidden="true"><div class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code"></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="skeleton sk-footer"></div></div><div class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code"></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="skeleton sk-footer"></div></div><div class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code"></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="skeleton sk-footer"></div></div><div class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code"></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="skeleton sk-footer"></div></div><div class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code"></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="skeleton sk-footer"></div></div><div class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code"></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="skeleton sk-footer"></div></div></div>
-  <span class="sr-only">正在检查会话及同步账户数据。</span>
-</section>
-<section id="login" class="login" hidden>
-  <img class="login-mark" src="/icon.svg" width="52" height="52" alt="">
-  <div class="eyebrow">PRIVATE VAULT</div><h1>解锁你的验证器</h1><p class="muted">登录后，受信任设备将保持登录 365 天。</p>
-  <form id="loginForm"><label>访问密码<span class="password-field"><input id="password" type="password" required autocomplete="current-password"><button type="button" id="passwordToggle" class="icon-button quiet" aria-label="显示密码" title="显示密码"></button></span></label><button class="primary" type="submit" id="loginSubmit">解锁验证器</button></form>
-  <div class="login-foot" id="loginSecurity">加密存储 · 私人访问</div>
-</section>
-<section id="vault" hidden>
-  <div class="hero"><div><div class="eyebrow">YOUR AUTHENTICATOR</div><h1>我的验证码</h1><p id="count" class="muted"></p></div><button id="add" class="primary">添加账户</button></div>
-  <div class="toolbar">
-    <div class="search-field" id="searchField"><input id="search" type="search" placeholder="搜索服务、账户或分组" aria-label="搜索"></div>
-    <div class="group-field"><select id="group" aria-label="分组"><option value="">全部分组</option></select></div>
-    <div class="toolbar-actions"><button id="hide" class="tool-button quiet">隐藏密钥</button><button id="sync" class="tool-button quiet" aria-label="同步数据" title="同步数据">同步</button><button id="settings" class="tool-button quiet" aria-label="设置" title="设置">设置</button></div>
+<a class="skip-link" href="#main">跳至主要内容</a>
+<header class="site-header">
+  <div class="shell top">
+    <div class="brand"><img src="/icon.svg" alt="" width="40" height="40"><div class="brand-text">Vault<small>私人验证器</small></div></div>
+    <div class="header-actions">
+      <span id="status" class="connection" data-state="loading" role="status">正在连接</span>
+      <button type="button" id="theme" class="icon-button quiet" aria-label="切换主题" title="切换主题">◐</button>
+    </div>
   </div>
-  <div id="cards" class="cards"></div>
-  <div id="empty" class="empty" hidden><div id="emptyIcon" class="empty-icon"></div><h2 id="emptyTitle">没有账户</h2><p id="emptyText">添加一个 TOTP 密钥，开始使用你的私人验证器。</p><button id="emptyAdd" class="primary">添加第一个账户</button><button id="clearFilters" class="quiet" hidden>清除筛选</button></div>
-  <footer class="vault-foot"><span>PRIVATE BY DESIGN</span><span>本地计算 · 云端加密</span></footer>
-</section>
-<p id="message" role="status" aria-live="polite"></p></main>
-<dialog id="editor" aria-labelledby="editorTitle"><form id="entryForm"><div class="dialoghead"><h2 id="editorTitle">添加账户</h2><button type="button" data-close>关闭</button></div><label>服务名称<input name="issuer" maxlength="120" placeholder="例如 GitHub"></label><label>账号<input name="account" maxlength="180"></label><label>原始密钥<input name="secret" required autocomplete="off" spellcheck="false"></label><div class="split"><label>分组<input name="group" maxlength="80"></label><label>算法<select name="algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></label><label>位数<select name="digits"><option>6</option><option>8</option></select></label><label>周期（秒）<input name="period" type="number" min="5" max="300" value="30"></label></div><label>备注<textarea name="notes" maxlength="500"></textarea></label><label class="check"><input name="favorite" type="checkbox"> 收藏置顶</label><details><summary>从 URI 或二维码导入</summary><label>otpauth URI<textarea id="uri" placeholder="otpauth://totp/..."></textarea></label><button type="button" id="parse">识别 URI</button><label>二维码图片<input id="image" type="file" accept="image/*"></label><p class="muted">也可以在此窗口粘贴二维码截图。</p></details><button type="submit" class="primary">保存账户</button></form></dialog>
-<dialog id="preferences" class="drawer" aria-labelledby="preferencesTitle"><div class="dialoghead"><h2 id="preferencesTitle">设置与备份</h2><button data-close>关闭</button></div><p class="muted">云端加密 · 设备本地加密 · 离线只读</p><button id="export">导出加密备份</button><label>导入本站加密备份<input id="import" type="file" accept=".json,application/json"></label><label>批量导入 TOTP URI（每行一个）<textarea id="batch"></textarea></label><button id="batchAdd">导入 URI</button><h3>登录设备</h3><div id="devices"></div><button id="logout" class="danger">退出当前设备</button></dialog>
-<dialog id="qrDialog" aria-labelledby="qrTitle"><div class="dialoghead"><h2 id="qrTitle">迁移二维码</h2><button data-close>关闭</button></div><p class="muted">二维码包含原始密钥，请勿分享。</p><canvas id="qr"></canvas></dialog>
-<dialog id="passwordDialog" aria-labelledby="requestTitle"><form id="passwordRequest"><div class="dialoghead"><h2 id="requestTitle">重新验证密码</h2><button type="button" id="cancelPassword">取消</button></div><label>密码<input id="requestPassword" type="password" required autocomplete="off"></label><button type="submit" class="primary">确认</button></form></dialog>
-</body></html>
+</header>
+<main id="main" class="shell" tabindex="-1">
+  <section id="loading" class="loading-view" aria-busy="true" aria-label="正在加载验证器">
+    <div class="skeleton-head" aria-hidden="true"><div><div class="skeleton sk-title"></div><div class="skeleton sk-subtitle"></div></div><div class="skeleton sk-add"></div></div>
+    <div class="skeleton-toolbar" aria-hidden="true"><div class="skeleton sk-search"></div><div class="skeleton sk-select"></div><div class="skeleton sk-tools"></div></div>
+    <div class="cards skeleton-grid" aria-hidden="true"><article class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code-label"></div><div class="sk-code-row"><div class="skeleton sk-code"></div><div class="skeleton sk-copy"></div></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="sk-footer"><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div></div></article>
+<article class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code-label"></div><div class="sk-code-row"><div class="skeleton sk-code"></div><div class="skeleton sk-copy"></div></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="sk-footer"><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div></div></article>
+<article class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code-label"></div><div class="sk-code-row"><div class="skeleton sk-code"></div><div class="skeleton sk-copy"></div></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="sk-footer"><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div></div></article>
+<article class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code-label"></div><div class="sk-code-row"><div class="skeleton sk-code"></div><div class="skeleton sk-copy"></div></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="sk-footer"><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div></div></article>
+<article class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code-label"></div><div class="sk-code-row"><div class="skeleton sk-code"></div><div class="skeleton sk-copy"></div></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="sk-footer"><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div></div></article>
+<article class="account skeleton-card"><div class="sk-cardhead"><div class="skeleton sk-avatar"></div><div class="sk-name"><div class="skeleton sk-line"></div><div class="skeleton sk-short"></div></div></div><div class="skeleton sk-code-label"></div><div class="sk-code-row"><div class="skeleton sk-code"></div><div class="skeleton sk-copy"></div></div><div class="skeleton sk-track"></div><div class="skeleton sk-short"></div><div class="skeleton sk-secret"></div><div class="sk-footer"><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div><div class="skeleton sk-action"></div></div></article></div>
+    <span class="sr-only">正在检查登录状态。</span>
+  </section>
+
+  <section id="login" class="login" hidden aria-labelledby="loginTitle">
+    <div class="login-intro"><img class="login-mark" src="/icon.svg" width="56" height="56" alt=""><h1 id="loginTitle">解锁验证器</h1><p class="muted">输入密码，访问你的私人账户。<br>登录后可保持登录状态 365 天。</p></div>
+    <form id="loginForm">
+      <div class="form-field"><label for="password">访问密码</label><div class="password-field"><input id="password" name="password" type="password" required autocomplete="current-password" aria-describedby="loginError"><button type="button" id="passwordToggle" class="icon-button quiet" aria-label="显示密码"></button></div></div>
+      <p id="loginError" class="field-error" role="alert" hidden></p>
+      <button type="submit" class="primary full-width" id="loginSubmit"><span class="spinner" aria-hidden="true"></span><span class="button-label">解锁验证器</span></button>
+    </form>
+    <div class="login-foot" id="loginSecurity">加密存储 · 本地生成验证码</div>
+  </section>
+
+  <section id="vault" hidden aria-labelledby="vaultTitle">
+    <div class="hero"><div><h1 id="vaultTitle">我的验证码</h1><p id="count" class="muted"></p></div><button type="button" id="add" class="primary">添加账户</button></div>
+    <div class="toolbar">
+      <div class="search-field" id="searchField"><input id="search" type="search" placeholder="搜索服务、账号或分组" aria-label="搜索账户" autocomplete="off"></div>
+      <div class="group-field"><select id="group" aria-label="选择分组"><option value="">全部分组</option></select></div>
+      <div class="toolbar-actions"><button type="button" id="hide" class="tool-button quiet">隐藏密钥</button><button type="button" id="sync" class="tool-button quiet" aria-label="同步数据">同步</button><button type="button" id="settings" class="tool-button quiet" aria-label="设置">设置</button></div>
+    </div>
+    <p id="offlineHint" class="notice" hidden>当前使用本地缓存。可以查看和复制验证码，联网后才能修改账户。</p>
+    <div id="cards" class="cards" aria-label="验证码账户"></div>
+    <div id="empty" class="empty" hidden><div id="emptyIcon" class="empty-icon"></div><h2 id="emptyTitle">还没有账户</h2><p id="emptyText">添加密钥或导入二维码，即可生成验证码。</p><button type="button" id="emptyAdd" class="primary">添加第一个账户</button><button type="button" id="clearFilters" class="quiet" hidden>清除筛选</button></div>
+    <footer class="vault-foot"><span>验证码在本机计算</span><span>云端加密存储</span></footer>
+  </section>
+  <div id="message" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form id="entryForm">
+    <div class="dialoghead"><div><h2 id="editorTitle">添加账户</h2><p class="muted">手动填写或导入已有的 TOTP 密钥。</p></div><button type="button" data-close>关闭</button></div>
+    <details class="import-options"><summary>从 URI 或二维码导入</summary><div class="details-body"><label>otpauth URI<textarea id="uri" placeholder="otpauth://totp/..." autocomplete="off" spellcheck="false"></textarea></label><button type="button" id="parse">识别 URI</button><label>二维码图片<input id="image" type="file" accept="image/*"></label><p class="muted">也可以在此窗口粘贴二维码截图。</p></div></details>
+    <div class="form-section">
+      <h3>账户信息</h3><label>服务名称<input name="issuer" maxlength="120" placeholder="例如 GitHub"></label><label>账号<input name="account" maxlength="180" placeholder="例如 user@example.com" autocomplete="off"></label><label>原始密钥<input name="secret" class="mono" required autocomplete="off" spellcheck="false" translate="no" aria-describedby="entryError"></label><label>分组<input name="group" maxlength="80" placeholder="例如 工作"></label>
+      <label>备注<textarea name="notes" maxlength="500"></textarea></label>
+      <label class="check"><input name="favorite" type="checkbox"> 收藏置顶</label>
+    </div>
+    <details class="advanced"><summary>高级验证码设置</summary><div class="split details-body"><label>算法<select name="algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></label><label>位数<select name="digits"><option>6</option><option>8</option></select></label><label>周期（秒）<input name="period" type="number" min="5" max="300" value="30"></label></div></details>
+    <p id="entryError" class="field-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" data-cancel>取消</button><button type="submit" class="primary" id="saveEntry"><span class="spinner" aria-hidden="true"></span><span class="button-label">保存账户</span></button></div>
+  </form>
+</dialog>
+
+<dialog id="preferences" class="drawer" aria-labelledby="preferencesTitle">
+  <div class="dialoghead"><div><h2 id="preferencesTitle">设置与备份</h2><p class="muted">管理数据、备份和登录设备。</p></div><button type="button" data-close>关闭</button></div>
+  <section class="settings-section"><h3>数据备份</h3><p class="muted">导出独立加密备份，或合并此前保存的备份。</p><button type="button" id="export">导出加密备份</button><label>导入本站备份<input id="import" type="file" accept=".json,application/json"></label></section>
+  <section class="settings-section"><h3>批量导入</h3><label>每行一个 TOTP URI<textarea id="batch" placeholder="otpauth://totp/..." autocomplete="off" spellcheck="false"></textarea></label><button type="button" id="batchAdd">导入 URI</button></section>
+  <section class="settings-section"><h3>登录设备</h3><div id="devices" aria-live="polite"></div></section>
+  <section class="settings-section"><h3>当前设备</h3><p class="muted">退出后会清除本站本地缓存，下次需要重新登录。</p><button type="button" id="logout" class="danger">退出当前设备</button></section>
+</dialog>
+
+<dialog id="qrDialog" class="compact-dialog" aria-labelledby="qrTitle">
+  <div class="dialoghead"><h2 id="qrTitle">迁移二维码</h2><button type="button" data-close>关闭</button></div>
+  <p class="notice">二维码包含原始密钥，请勿分享。</p><div class="qr-surface"><canvas id="qr"></canvas></div>
+</dialog>
+
+<dialog id="passwordDialog" class="compact-dialog" aria-labelledby="requestTitle">
+  <form id="passwordRequest">
+    <div class="dialoghead"><h2 id="requestTitle">重新验证密码</h2><button type="button" id="cancelPassword">取消</button></div>
+    <label>密码<input id="requestPassword" type="password" required autocomplete="off"></label>
+    <button type="submit" class="primary full-width">确认</button>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" class="compact-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <div class="dialoghead"><h2 id="confirmTitle"></h2></div>
+  <p id="confirmText"></p>
+  <div class="dialog-actions"><button type="button" id="confirmCancel" autofocus>取消</button><button type="button" id="confirmAccept" class="primary">确认</button></div>
+</dialog>
+</body>
+</html>
