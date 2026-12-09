@@ -57,8 +57,8 @@ git diff HEAD FETCH_HEAD -- wrangler.toml
 
 ```bash
 git restore --source=FETCH_HEAD --worktree -- \
-  public/ src/ scripts/ tests/ migrations/ docs/ \
-  README.md DESIGN.md AGENTS.md package.json
+  public/ src/ scripts/ tests/ migrations/ docs/ tools/ \
+  README.md DESIGN.md AGENTS.md package.json .node-version .dev.vars.example
 npm install
 npm test && npm run build
 npx wrangler secret list
