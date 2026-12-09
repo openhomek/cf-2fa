@@ -123,7 +123,7 @@ function createCard(e){
  secretRow.append(secret,copySecret);
  const actions=el('div','','card-actions'),edit=actionIcon('edit','编辑账户',()=>editEntry(e)),remove=actionIcon('trash','删除账户',async()=>{if(confirm('确定删除此账户？'))await safeWrite(entries.filter(x=>x.id!==e.id));});
  edit.dataset.write='';remove.dataset.write='';remove.classList.add('danger');
- const uriCopy=copyIcon('复制 otpauth URI',()=>copy(toUri(e),uriCopy).catch(err=>notify(err.message)));
+ const uriCopy=copyIcon('复制 otpauth URI',()=>copy(toUri(e),uriCopy).catch(err=>notify(err.message)),'link');
  actions.append(edit,actionIcon('qr','查看迁移二维码',async()=>{const g=generation;await QRCode.toCanvas($('qr'),toUri(e),{width:256,margin:2});if(authorized&&g===generation)showDialog($('qrDialog'));else{$('qr').width=0;$('qr').height=0;}}),uriCopy,remove);
  card.append(head,codeRow,time,el('span','原始密钥 / SECRET KEY','field-caption'),secretRow,actions);
  return n;

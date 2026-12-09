@@ -44,22 +44,28 @@ export function installPressFeedback(){
  document.addEventListener('pointerup',e=>{if(e.button===0&&e.isPrimary)recoil(e.target.closest?.('button'));},true);
  document.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')recoil(e.target.closest?.('button'));},true);
 }
-// Only animate once on entry; never hide content awaiting an observer.
+// Prepare each node before its first paint, then reveal once on viewport entry.
 const seen=new WeakSet();
 function revealNow(node){
- if(seen.has(node))return;seen.add(node);
- if(!reducedMotion()&&node.animate)node.animate([{opacity:.28,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.75,.25,1)'});
+ if(seen.has(node))return;seen.add(node);node.classList.remove('reveal-pending');
+ if(!reducedMotion()&&node.animate)node.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.75,.25,1)'});
 }
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(items=>{
  for(const item of items)if(item.isIntersecting){observer.unobserve(item.target);revealNow(item.target);}
 },{threshold:.08}):null;
-export function reveal(node){if(seen.has(node))return;if(observer)observer.observe(node);else revealNow(node);}
-export function forgetReveal(node){observer?.unobserve(node);}
+export function reveal(node){
+ if(seen.has(node))return;
+ if(observer&&!reducedMotion()&&node.animate){
+  node.classList.add('reveal-pending');observer.observe(node);
+  node.addEventListener('focusin',()=>{observer.unobserve(node);revealNow(node);},{once:true});
+ }else{seen.add(node);node.classList.remove('reveal-pending');}
+}
+export function forgetReveal(node){observer?.unobserve(node);node.classList.remove('reveal-pending');}
 export function fadeIn(node){if(!reducedMotion()&&node.animate)node.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.75,.25,1)'});}
 const copyTimers=new WeakMap();
-export function copyIcon(label,onCopy){
+export function copyIcon(label,onCopy,glyph='copy'){
  const b=document.createElement('button');b.type='button';b.className='icon-button copy-button';b.title=label;b.setAttribute('aria-label',label);
- const stack=document.createElement('span');stack.className='icon-stack';stack.append(icon('copy','copy-icon'),icon('check','check-icon'));
+ const stack=document.createElement('span');stack.className='icon-stack';stack.append(icon(glyph,'copy-icon'),icon('check','check-icon'));
  const tip=document.createElement('span');tip.className='copy-tip';tip.setAttribute('role','status');tip.setAttribute('aria-live','polite');
  b.append(stack,tip);b.addEventListener('click',onCopy);return b;
 }
